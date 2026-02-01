@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Segambut Wealth - Investment & Spread Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --gold-dark: #B8860B;
+            --bg-dark: #121212;
+            --card-dark: #1E1E1E;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: #E0E0E0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .gold-gradient {
+            background: linear-gradient(135deg, #F9D423 0%, #D4AF37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gold-bg {
+            background: linear-gradient(135deg, #F9D423 0%, #D4AF37 100%);
+        }
+        .card {
+            background-color: var(--card-dark);
+            border: 1px solid #333;
+            transition: border-color 0.3s, transform 0.2s;
+        }
+        .card-best-value {
+            border-color: var(--gold);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.15);
+        }
+        .input-field {
+            background: #2A2A2A;
+            border: 1px solid #444;
+            color: white;
+            transition: border-color 0.2s;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+        .badge-profit { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+        .badge-loss { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+        
+        .history-item {
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="pb-10">
+
+    <div class="max-w-md mx-auto px-4 pt-8">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-bold gold-gradient tracking-tight uppercase">SEGAMBUT WEALTH</h1>
+            <p class="text-gray-400 text-xs mt-1 uppercase tracking-widest">Investment & Spread Analytics</p>
+        </header>
+
+        <!-- Main Reference Price -->
+        <div class="card rounded-2xl p-6 mb-6 shadow-xl">
+            <label class="block text-gray-400 text-xs font-semibold uppercase mb-2">Live/Reference Market Price (RM/g)</label>
+            <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gold font-bold">RM</span>
+                <input type="number" id="refPrice" placeholder="0.00" step="0.01" 
+                    class="input-field w-full pl-12 pr-4 py-4 rounded-xl text-2xl font-bold"
+                    oninput="updateAllCalculations()">
+            </div>
+        </div>
+
+        <!-- Section Tabs -->
+        <div class="flex mb-6 bg-black/30 p-1 rounded-xl">
+            <button id="tabCalc" onclick="switchTab('calc')" class="flex-1 py-2 text-sm font-semibold rounded-lg bg-white/10 text-white">Entry Comparison</button>
+            <button id="tabSpread" onclick="switchTab('spread')" class="flex-1 py-2 text-sm font-semibold rounded-lg text-gray-500">Spread Tool</button>
+        </div>
+
+        <!-- Entry Calculator Section -->
+        <div id="sectionCalc">
+            <div class="space-y-4 mb-8">
+                <!-- Slot 1 -->
+                <div id="card-1" class="card rounded-2xl p-5 relative overflow-hidden">
+                    <div id="best-badge-1" class="hidden absolute top-0 right-0 gold-bg text-black text-[10px] font-black px-3 py-1 rounded-bl-lg uppercase">Best Value</div>
+                    <h4 class="text-gray-500 text-[10px] font-bold uppercase mb-3 tracking-widest">Entry Option 01</h4>
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+                        <input type="number" id="amt-1" placeholder="Amount (RM)" class="input-field px-4 py-2.5 rounded-lg text-sm font-semibold" oninput="calculateSlot(1)">
+                        <input type="number" id="grams-1" placeholder="Weight (g)" class="input-field px-4 py-2.5 rounded-lg text-sm font-semibold" oninput="calculateSlot(1)">
+                    </div>
+                    <div id="res-1" class="hidden grid grid-cols-2 gap-2 items-center">
+                        <div class="text-sm font-bold text-white">RM <span id="eff-1">0.00</span>/g</div>
+                        <div id="var-1" class="text-right text-[11px] font-mono font-bold">RM 0.00</div>
+                        <button onclick="saveSlot(1)" class="col-span-2 mt-2 bg-white/5 border border-white/10 hover:bg-white/10 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-colors">Save to History</button>
+                    </div>
+                </div>
+
+                <!-- Slot 2 -->
+                <div id="card-2" class="card rounded-2xl p-5 relative overflow-hidden">
+                    <div id="best-badge-2" class="hidden absolute top-0 right-0 gold-bg text-black text-[10px] font-black px-3 py-1 rounded-bl-lg uppercase">Best Value</div>
+                    <h4 class="text-gray-500 text-[10px] font-bold uppercase mb-3 tracking-widest">Entry Option 02</h4>
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+                        <input type="number" id="amt-2" placeholder="Amount (RM)" class="input-field px-4 py-2.5 rounded-lg text-sm font-semibold" oninput="calculateSlot(2)">
+                        <input type="number" id="grams-2" placeholder="Weight (g)" class="input-field px-4 py-2.5 rounded-lg text-sm font-semibold" oninput="calculateSlot(2)">
+                    </div>
+                    <div id="res-2" class="hidden grid grid-cols-2 gap-2 items-center">
+                        <div class="text-sm font-bold text-white">RM <span id="eff-2">0.00</span>/g</div>
+                        <div id="var-2" class="text-right text-[11px] font-mono font-bold">RM 0.00</div>
+                        <button onclick="saveSlot(2)" class="col-span-2 mt-2 bg-white/5 border border-white/10 hover:bg-white/10 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-colors">Save to History</button>
+                    </div>
+                </div>
+
+                <!-- Slot 3 -->
+                <div id="card-3" class="card rounded-2xl p-5 relative overflow-hidden">
+                    <div id="best-badge-3" class="hidden absolute top-0 right-0 gold-bg text-black text-[10px] font-black px-3 py-1 rounded-bl-lg uppercase">Best Value</div>
+                    <h4 class="text-gray-500 text-[10px] font-bold uppercase mb-3 tracking-widest">Entry Option 03</h4>
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+                        <input type="number" id="amt-3" placeholder="Amount (RM)" class="input-field px-4 py-2.5 rounded-lg text-sm font-semibold" oninput="calculateSlot(3)">
+                        <input type="number" id="grams-3" placeholder="Weight (g)" class="input-field px-4 py-2.5 rounded-lg text-sm font-semibold" oninput="calculateSlot(3)">
+                    </div>
+                    <div id="res-3" class="hidden grid grid-cols-2 gap-2 items-center">
+                        <div class="text-sm font-bold text-white">RM <span id="eff-3">0.00</span>/g</div>
+                        <div id="var-3" class="text-right text-[11px] font-mono font-bold">RM 0.00</div>
+                        <button onclick="saveSlot(3)" class="col-span-2 mt-2 bg-white/5 border border-white/10 hover:bg-white/10 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-colors">Save to History</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History List -->
+            <div class="flex justify-between items-center mb-4 px-1">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-gray-500">Transaction History</h3>
+                <button onclick="clearHistory()" class="text-[10px] text-red-500 hover:text-red-400">CLEAR ALL</button>
+            </div>
+            <div id="historyList" class="space-y-3">
+                <div class="text-center py-10 text-gray-600 italic text-sm">No transactions saved yet.</div>
+            </div>
+        </div>
+
+        <!-- Manual Spread Tool Section -->
+        <div id="sectionSpread" class="hidden">
+            <div class="card rounded-2xl p-6">
+                <div class="mb-4">
+                    <label class="block text-gray-400 text-[10px] uppercase mb-1">Dealer Buying Price (You Sell)</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-bold">RM</span>
+                        <input type="number" id="spreadBuying" placeholder="0.00" class="input-field w-full pl-12 pr-4 py-3 rounded-xl font-semibold" oninput="calculateSpread()">
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-400 text-[10px] uppercase mb-1">Dealer Selling Price (You Buy)</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-bold">RM</span>
+                        <input type="number" id="spreadSelling" placeholder="0.00" class="input-field w-full pl-12 pr-4 py-3 rounded-xl font-semibold" oninput="calculateSpread()">
+                    </div>
+                </div>
+
+                <div id="spreadResults" class="space-y-4 pt-4 border-t border-gray-800">
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-400 text-sm">Spread (Price Diff)</span>
+                        <span id="resSpreadRM" class="text-lg font-bold">RM 0.00</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-400 text-sm">Spread Percentage</span>
+                        <span id="resSpreadPct" class="text-2xl font-bold gold-gradient">0.00%</span>
+                    </div>
+                    <div class="mt-4 p-3 bg-black/30 rounded-lg">
+                        <p class="text-[10px] text-gray-500 italic text-center leading-tight">
+                            Formula: (Dealer Buying - Dealer Selling) / Dealer Buying × 100
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let history = [];
+        let slotData = { 1: null, 2: null, 3: null };
+
+        function switchTab(tab) {
+            const isCalc = tab === 'calc';
+            document.getElementById('sectionCalc').classList.toggle('hidden', !isCalc);
+            document.getElementById('sectionSpread').classList.toggle('hidden', isCalc);
+            const tCalc = document.getElementById('tabCalc');
+            const tSpread = document.getElementById('tabSpread');
+            if (isCalc) {
+                tCalc.className = "flex-1 py-2 text-sm font-semibold rounded-lg bg-white/10 text-white";
+                tSpread.className = "flex-1 py-2 text-sm font-semibold rounded-lg text-gray-500";
+            } else {
+                tSpread.className = "flex-1 py-2 text-sm font-semibold rounded-lg bg-white/10 text-white";
+                tCalc.className = "flex-1 py-2 text-sm font-semibold rounded-lg text-gray-500";
+            }
+        }
+
+        function calculateSlot(id) {
+            const amt = parseFloat(document.getElementById(`amt-${id}`).value);
+            const grams = parseFloat(document.getElementById(`grams-${id}`).value);
+            const ref = parseFloat(document.getElementById('refPrice').value) || 0;
+            const resDiv = document.getElementById(`res-${id}`);
+
+            if (amt > 0 && grams > 0) {
+                resDiv.classList.remove('hidden');
+                const effective = amt / grams;
+                document.getElementById(`eff-${id}`).innerText = effective.toFixed(2);
+                
+                const variance = ref > 0 ? (effective - ref) : 0;
+                const varEl = document.getElementById(`var-${id}`);
+                
+                varEl.innerText = `${variance >= 0 ? '+' : ''}RM ${Math.abs(variance).toFixed(2)}`;
+                varEl.className = `text-right text-[11px] font-mono font-bold ${variance <= 0 && ref > 0 ? 'text-green-400' : (ref > 0 ? 'text-red-400' : 'text-gray-500')}`;
+                
+                slotData[id] = effective;
+            } else {
+                resDiv.classList.add('hidden');
+                slotData[id] = null;
+            }
+            findBestValue();
+        }
+
+        function updateAllCalculations() {
+            [1, 2, 3].forEach(id => calculateSlot(id));
+        }
+
+        function findBestValue() {
+            const values = Object.entries(slotData)
+                .filter(([id, val]) => val !== null)
+                .sort((a, b) => a[1] - b[1]);
+
+            [1, 2, 3].forEach(id => {
+                document.getElementById(`card-${id}`).classList.remove('card-best-value');
+                document.getElementById(`best-badge-${id}`).classList.add('hidden');
+            });
+
+            if (values.length > 1) {
+                const bestId = values[0][0];
+                document.getElementById(`card-${bestId}`).classList.add('card-best-value');
+                document.getElementById(`best-badge-${bestId}`).classList.remove('hidden');
+            }
+        }
+
+        function saveSlot(id) {
+            const ref = parseFloat(document.getElementById('refPrice').value) || 0;
+            const amt = parseFloat(document.getElementById(`amt-${id}`).value);
+            const grams = parseFloat(document.getElementById(`grams-${id}`).value);
+            const effective = amt / grams;
+            const variance = effective - ref;
+
+            const item = {
+                id: Date.now(),
+                amt, grams, effective, variance,
+                date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+
+            history.unshift(item);
+            renderHistory();
+            
+            // Clear slot
+            document.getElementById(`amt-${id}`).value = '';
+            document.getElementById(`grams-${id}`).value = '';
+            calculateSlot(id);
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            if (history.length === 0) {
+                list.innerHTML = '<div class="text-center py-10 text-gray-600 italic text-sm">No transactions saved yet.</div>';
+                return;
+            }
+            list.innerHTML = history.map(item => `
+                <div class="card history-item rounded-xl p-4 flex justify-between items-center border-l-4 ${item.variance <= 0 ? 'border-l-green-500' : 'border-l-red-500'}">
+                    <div>
+                        <div class="text-[10px] text-gray-500 uppercase">${item.date} • ${item.grams}g</div>
+                        <div class="text-sm font-bold">RM ${item.amt.toFixed(2)}</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-xs font-bold">RM ${item.effective.toFixed(2)}/g</div>
+                        <div class="text-[10px] ${item.variance <= 0 ? 'text-green-400' : 'text-red-400'} font-bold uppercase">
+                            ${item.variance <= 0 ? 'SAVED' : 'OVER'} RM ${Math.abs(item.variance).toFixed(2)}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function clearHistory() { history = []; renderHistory(); }
+
+        function calculateSpread() {
+            const buyPrice = parseFloat(document.getElementById('spreadBuying').value);
+            const sellPrice = parseFloat(document.getElementById('spreadSelling').value);
+
+            if (buyPrice > 0 && sellPrice > 0) {
+                const diff = buyPrice - sellPrice;
+                const pct = (diff / buyPrice) * 100;
+                
+                document.getElementById('resSpreadRM').innerText = `RM ${diff.toFixed(2)}`;
+                document.getElementById('resSpreadPct').innerText = `${pct.toFixed(2)}%`;
+            } else {
+                document.getElementById('resSpreadRM').innerText = `RM 0.00`;
+                document.getElementById('resSpreadPct').innerText = `0.00%`;
+            }
+        }
+    </script>
+</body>
+</html>
